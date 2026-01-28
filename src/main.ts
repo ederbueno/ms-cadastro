@@ -1,0 +1,17 @@
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  const port = process.env.PORT || 3004;
+
+  app.enableCors({
+    origin: true,
+    credentials: true,
+  });
+
+  await app.listen(port);
+  console.log(`🚀 MS Cadastro rodando em http://localhost:${port}`);
+}
+
+bootstrap();

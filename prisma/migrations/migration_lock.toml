@@ -1,0 +1,21 @@
+{
+  "version": "1",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "tag": "20260118000000_init_clientes",
+      "when": 1705516800000,
+      "applies": 0
+    },
+    {
+      "tag": "20260127000100_add_funcionarios",
+      "when": 1769462460000,
+      "applies": 0
+    },
+    {
+      "tag": "20260127000200_add_nfe_core",
+      "when": 1769462520000,
+      "applies": 0
+    }
+  ]
+}

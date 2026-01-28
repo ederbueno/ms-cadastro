@@ -1,0 +1,165 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Cliente {
+  id                String    @id @default(uuid())
+
+  // Tipo de cliente
+  tipo              String    @default("FISICA") // FISICA ou JURIDICA
+
+  // Informações básicas
+  nome              String    // PF: nome completo, PJ: razão social
+  nomeFantasia      String?   // Apenas para PJ
+
+  // Documento
+  documento         String    @unique // CPF ou CNPJ
+
+  // Contato
+  email             String    @unique
+  telefone          String?
+  telefoneComercial String?
+
+  // Endereço
+  cep               String?
+  logradouro        String?
+  numero            String?
+  complemento       String?
+  bairro            String?
+  cidade            String?
+  estado            String?   // UF
+
+  // Dados adicionais
+  status            String    @default("ATIVO") // ATIVO ou INATIVO
+  observacoes       String?   @db.Text
+
+  // Auditoria
+  criadoEm          DateTime  @default(now())
+  atualizadoEm      DateTime  @updatedAt
+  deletadoEm        DateTime? // Soft delete
+
+  @@index([documento])
+  @@index([email])
+  @@index([status])
+}
+
+model Funcionario {
+  id            String    @id @default(uuid())
+
+  // Informações básicas
+  nome          String
+
+  // Documento
+  documento     String    @unique // CPF
+
+  // Contato
+  email         String    @unique
+  telefone      String?
+
+  // Informações profissionais
+  cargo         String?
+  departamento  String?
+  salario       Float?
+
+  // Dados adicionais
+  status        String    @default("ATIVO") // ATIVO ou INATIVO
+  observacoes   String?   @db.Text
+
+  // Auditoria
+  criadoEm      DateTime  @default(now())
+  atualizadoEm  DateTime  @updatedAt
+  deletadoEm    DateTime? // Soft delete
+
+  @@index([documento])
+  @@index([email])
+  @@index([status])
+}
+
+model Empresa {
+  id                 String       @id @default(uuid())
+
+  // Informações fiscais
+  razaoSocial        String
+  nomeFantasia       String?
+  cnpj               String       @unique
+  inscricaoEstadual  String?
+  inscricaoMunicipal String?
+  regimeTributario   String?      // Simples, Lucro Presumido, etc
+
+  // Contato
+  email              String?
+  telefone           String?
+
+  // Endereço
+  endereco           Endereco?    @relation(fields: [enderecoId], references: [id])
+  enderecoId         String?      @unique
+
+  // Configurações NFe
+  nfeConfig          NFeConfig?
+
+  // Auditoria
+  criadoEm           DateTime     @default(now())
+  atualizadoEm       DateTime     @updatedAt
+  deletadoEm         DateTime?
+
+  @@index([cnpj])
+}
+
+model Endereco {
+  id           String   @id @default(uuid())
+  cep          String?
+  logradouro   String?
+  numero       String?
+  complemento  String?
+  bairro       String?
+  cidade       String?
+  estado       String?
+
+  empresa      Empresa?
+
+  @@index([cep])
+  @@index([cidade])
+  @@index([estado])
+}
+
+model CertificadoDigital {
+  id             String   @id @default(uuid())
+  nome           String
+  senha          String
+  arquivoBase64  String   @db.Text // PFX em Base64
+  validoAte      DateTime?
+
+  nfeConfig      NFeConfig?
+
+  criadoEm       DateTime @default(now())
+  atualizadoEm   DateTime @updatedAt
+}
+
+model NFeConfig {
+  id                       String               @id @default(uuid())
+  ambiente                 String               @default("HOMOLOGACAO") // HOMOLOGACAO | PRODUCAO
+  serie                    String?
+  numeroAtual              Int                  @default(0)
+  naturezaOperacao         String?
+  cscToken                 String?
+  cscId                    String?
+
+  empresa                  Empresa              @relation(fields: [empresaId], references: [id])
+  empresaId                String               @unique
+
+  certificado              CertificadoDigital?  @relation(fields: [certificadoId], references: [id])
+  certificadoId            String?              @unique
+
+  criadoEm                 DateTime             @default(now())
+  atualizadoEm             DateTime             @updatedAt
+
+  @@index([empresaId])
+}
