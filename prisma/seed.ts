@@ -3,6 +3,114 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
+  console.log('🌱 Iniciando seed de empresas...');
+
+  // Limpar dados existentes (ordem importa por FK)
+  await prisma.nFeConfig.deleteMany();
+  await prisma.certificadoDigital.deleteMany();
+  await prisma.empresa.deleteMany();
+  await prisma.endereco.deleteMany();
+
+  const [enderecoA, enderecoB] = await Promise.all([
+    prisma.endereco.create({
+      data: {
+        cep: '01310930',
+        logradouro: 'Avenida Paulista',
+        numero: '1578',
+        complemento: '12o andar',
+        bairro: 'Bela Vista',
+        cidade: 'Sao Paulo',
+        estado: 'SP',
+      },
+    }),
+    prisma.endereco.create({
+      data: {
+        cep: '30140071',
+        logradouro: 'Avenida Afonso Pena',
+        numero: '1000',
+        complemento: 'Sala 1201',
+        bairro: 'Centro',
+        cidade: 'Belo Horizonte',
+        estado: 'MG',
+      },
+    }),
+  ]);
+
+  const [certA, certB] = await Promise.all([
+    prisma.certificadoDigital.create({
+      data: {
+        nome: 'Certificado Homologacao A',
+        senha: 'senha-demo-a',
+        arquivoBase64: 'BASE64_FAKE_CERT_A',
+        validoAte: new Date('2026-12-31T23:59:59Z'),
+      },
+    }),
+    prisma.certificadoDigital.create({
+      data: {
+        nome: 'Certificado Homologacao B',
+        senha: 'senha-demo-b',
+        arquivoBase64: 'BASE64_FAKE_CERT_B',
+        validoAte: new Date('2027-06-30T23:59:59Z'),
+      },
+    }),
+  ]);
+
+  const [empresaA, empresaB] = await Promise.all([
+    prisma.empresa.create({
+      data: {
+        razaoSocial: 'ERP Demo LTDA',
+        nomeFantasia: 'ERP Demo',
+        cnpj: '12345678000199',
+        inscricaoEstadual: '110042490114',
+        regimeTributario: 'Simples Nacional',
+        email: 'contato@erpdemo.com.br',
+        telefone: '(11) 4000-1000',
+        enderecoId: enderecoA.id,
+      },
+    }),
+    prisma.empresa.create({
+      data: {
+        razaoSocial: 'Comercial Exemplo SA',
+        nomeFantasia: 'Comercial Exemplo',
+        cnpj: '98765432000155',
+        inscricaoEstadual: '0623079040081',
+        regimeTributario: 'Lucro Presumido',
+        email: 'contato@comercialexemplo.com.br',
+        telefone: '(31) 3500-2000',
+        enderecoId: enderecoB.id,
+      },
+    }),
+  ]);
+
+  await Promise.all([
+    prisma.nFeConfig.create({
+      data: {
+        ambiente: 'HOMOLOGACAO',
+        serie: '1',
+        numeroAtual: 1000,
+        naturezaOperacao: 'Venda de mercadoria',
+        cscId: '000001',
+        cscToken: 'TOKEN-EXEMPLO-A',
+        empresaId: empresaA.id,
+        certificadoId: certA.id,
+      },
+    }),
+    prisma.nFeConfig.create({
+      data: {
+        ambiente: 'HOMOLOGACAO',
+        serie: '2',
+        numeroAtual: 200,
+        naturezaOperacao: 'Prestacao de servico',
+        cscId: '000002',
+        cscToken: 'TOKEN-EXEMPLO-B',
+        empresaId: empresaB.id,
+        certificadoId: certB.id,
+      },
+    }),
+  ]);
+
+  console.log('✅ Seed de empresas e NFeConfig concluido.');
+
   console.log('🌱 Iniciando seed de clientes...');
 
   // Limpar dados existentes
@@ -64,6 +172,40 @@ async function main() {
         status: 'ATIVO',
       },
     }),
+    prisma.cliente.create({
+      data: {
+        tipo: 'FISICA',
+        nome: 'Pedro Lima Rocha',
+        documento: '11223344556',
+        email: 'pedro@example.com',
+        telefone: '(31) 91234-1122',
+        cep: '30130010',
+        logradouro: 'Rua da Bahia',
+        numero: '150',
+        bairro: 'Centro',
+        cidade: 'Belo Horizonte',
+        estado: 'MG',
+        status: 'ATIVO',
+      },
+    }),
+    prisma.cliente.create({
+      data: {
+        tipo: 'JURIDICA',
+        nome: 'Distribuidora Minas EIRELI',
+        nomeFantasia: 'Distribuidora Minas',
+        documento: '45678912000177',
+        email: 'vendas@distribuidoramg.com.br',
+        telefone: '(31) 3333-2200',
+        telefoneComercial: '(31) 3333-2211',
+        cep: '30160011',
+        logradouro: 'Avenida do Contorno',
+        numero: '4100',
+        bairro: 'Funcionarios',
+        cidade: 'Belo Horizonte',
+        estado: 'MG',
+        status: 'ATIVO',
+      },
+    }),
   ]);
 
   console.log(`✅ Seed concluído! ${clientes.length} clientes criados.`);
@@ -96,6 +238,31 @@ async function main() {
         departamento: 'Financeiro',
         salario: 3800,
         status: 'ATIVO',
+      },
+    }),
+    prisma.funcionario.create({
+      data: {
+        nome: 'Bruna Almeida',
+        documento: '44556677889',
+        email: 'bruna.almeida@empresa.com',
+        telefone: '(31) 98877-6655',
+        cargo: 'Compras',
+        departamento: 'Suprimentos',
+        salario: 4100,
+        status: 'ATIVO',
+      },
+    }),
+    prisma.funcionario.create({
+      data: {
+        nome: 'Ricardo Nunes',
+        documento: '99887766554',
+        email: 'ricardo.nunes@empresa.com',
+        telefone: '(11) 97700-2211',
+        cargo: 'TI',
+        departamento: 'Tecnologia',
+        salario: 5200,
+        status: 'ATIVO',
+        observacoes: 'Administrador de sistemas',
       },
     }),
   ]);
